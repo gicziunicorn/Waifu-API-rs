@@ -35,12 +35,20 @@ impl Sites {
         }
     }
 
-    /// Create a [`Site`] with a new instance of the site, corresponding to the value of [`Sites`]
+    /// Create a a new instance of [`Site`], corresponding to the value of [`Sites`]
     pub fn site(&self, fetcher: Fetcher) -> Site {
         match self {
             Sites::NekosMoe  => Site::NekosMoe( NekosMoe::new(fetcher) ),
             Sites::NekosBest => Site::NekosBest( NekosBest::new(fetcher) ),
             Sites::WaifuIm   => Site::WaifuIm( WaifuIm::new(fetcher) ),
+        }
+    }
+
+    pub fn icon(&self) -> &'static [u8] {
+        match self {
+            Self::NekosMoe => nekosmoe::NEKOSMOE_ICON,
+            Self::NekosBest => nekosbest::NEKOSBEST_ICON,
+            Self::WaifuIm => waifuim::WAIFUIM_ICON,
         }
     }
 }
@@ -59,6 +67,14 @@ pub enum Site {
 impl Site {
     pub fn into_sites(self) -> Sites {
         self.into()
+    }
+
+    pub fn icon(&self) -> &'static [u8] {
+        match self {
+            Self::NekosMoe(site) => site.icon(),
+            Self::NekosBest(site) => site.icon(),
+            Self::WaifuIm(site) => site.icon(),
+        }
     }
 
     pub fn get_ratelimit_remaining(&self) -> u16 {

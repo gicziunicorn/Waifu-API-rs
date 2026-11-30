@@ -16,6 +16,8 @@ use crate::sites::{Post, Posts, Site};
 use crate::{error::FetchResult, fetcher::Fetcher};
 
 
+pub static WAIFUIM_ICON: &[u8] = include_bytes!("../../assets/waifuim.png");
+
 static RANDOM_URL: &'static str = "https://api.marek-server.com/images";
 static TEST_URL: &'static str = "https://api.marek-server.com/";
 
@@ -48,6 +50,8 @@ impl WaifuIm {
             ratelimit_reset: None,
         }
     }
+
+    pub fn icon(&self) -> &'static [u8] { WAIFUIM_ICON }
 
     /// Get the corresponding value of [`Site`], consuming self
     pub fn into_site(self) -> Site { Site::WaifuIm(self) }

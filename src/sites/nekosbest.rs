@@ -13,6 +13,8 @@ use crate::sites::{Post, Posts, Site};
 use crate::{error::FetchResult, fetcher::Fetcher};
 
 
+pub static NEKOSBEST_ICON: &[u8] = include_bytes!("../../assets/nekosbest.png");
+
 static CATEGORY_URL: &'static str = "https://nekos.best/api/v2";
 static TEST_URL: &'static str = "https://nekos.best/api/v2/neko";
 
@@ -45,6 +47,8 @@ impl NekosBest {
             ratelimit_reset: None,
         }
     }
+
+    pub fn icon(&self) -> &'static [u8] { NEKOSBEST_ICON }
 
     /// Get the corresponding value of [`Site`], consuming self
     pub fn into_site(self) -> Site { Site::NekosBest(self) }

@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 use crate::{error::{FetchError::{self, RateLimitError, ResponseError}, FetchResult}, fetcher::Fetcher, helper::unix_timestamp_to_instant, sites::{Post, Posts, Site}};
 
 
+pub static NEKOSMOE_ICON: &[u8] = include_bytes!("../../assets/nekosmoe.png");
+
 static RANDOM_URL: &'static str = "https://nekos.moe/api/v1/random/image";
 static IMAGE_URL: &'static str = "https://nekos.moe/image";
 static TEST_URL: &'static str = "https://nekos.moe/api/v1";
@@ -42,6 +44,8 @@ impl NekosMoe {
             ratelimit_reset: None,
         }
     }
+
+    pub fn icon(&self) -> &'static [u8] { NEKOSMOE_ICON }
 
     /// Get the corresponding value of [`Site`], consuming self
     pub fn into_site(self) -> Site { Site::NekosMoe(self) }
