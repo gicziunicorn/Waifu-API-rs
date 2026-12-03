@@ -1,6 +1,5 @@
-use std::time::Instant;
-
 // ----- Nekos.best -----
+use std::time::Instant;
 use bytes::Bytes;
 use rand::{rng, seq::IteratorRandom};
 use serde::{Deserialize, Serialize};

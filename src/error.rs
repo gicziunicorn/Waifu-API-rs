@@ -18,7 +18,7 @@ impl Into<ResponseBody> for String {
 #[derive(Error, Debug)]
 /// An error that can happen during fetching
 pub enum FetchError {
-    #[error("Network error {0}")]
+    #[error("Network error: {0}")]
     NetworkError(#[source] wreq::Error),
 
     #[error("HTTP error ({code}): {message}")]
