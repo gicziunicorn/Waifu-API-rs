@@ -84,7 +84,6 @@ impl WaifuIm {
             "&IsNsfw=All"
         };
         let url = format!("{}?PageSize={count}{}", RANDOM_URL, nsfw_param);
-        println!("{url}");
         let res = fetcher.fetch_posts(&url).await?;
 
         let current = Instant::now();
