@@ -65,6 +65,7 @@ impl NekosBest {
     }
 
 
+
     /// Fetch the image from an already requested post
     pub async fn get_image_from_post(&self, post: &NekosbestPost) -> FetchResult<Bytes> {
         let fetcher = &self.fetcher;
@@ -73,7 +74,6 @@ impl NekosBest {
 
         Ok(bytes)
     }
-
 
     /// Get a number of random posts from a specific category (max 20)
     pub async fn get_random_posts_with_category(&mut self, category: NekosbestCategories, count: u16) -> FetchResult<NekosbestResponse> {
@@ -111,7 +111,6 @@ impl NekosBest {
 
         Ok(nekos_response)
     }
-
 
     /// Get a random image or gif from a specific category
     pub async fn get_random_image_or_gif_with_category(&mut self, category: NekosbestCategories) -> FetchResult<Bytes> {

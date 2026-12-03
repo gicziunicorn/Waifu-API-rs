@@ -1,6 +1,5 @@
-use std::time::Instant;
-
 // ----- Nekos.moe -----
+use std::time::Instant;
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
@@ -59,8 +58,12 @@ impl NekosMoe {
         Ok(response.status().is_success())
     }
 
+
+
     /// Get a number of random post from the site (max 100)
-    pub async fn get_random_posts(&mut self, count: u16) -> FetchResult<NekosMoeResponse> {
+    ///
+    /// Leaving nsfw as None will return both sfw and nsfw posts
+    pub async fn get_random_posts(&mut self, count: u16, nsfw: Option<bool>) -> FetchResult<NekosMoeResponse> {
         if let Some(ratelimit_reset) = self.ratelimit_reset &&
         self.ratelimit_remaining == 0 && Instant::now() < ratelimit_reset {
             return Err(RateLimitError);
@@ -69,7 +72,8 @@ impl NekosMoe {
 
         let fetcher = &self.fetcher;
 
-        let complete_url = format!("{}?count={}", RANDOM_URL, count);
+        let nsfw_param = if let Some(nsfw) = nsfw { &format!("&nsfw={nsfw}") } else { "" };
+        let complete_url = format!("{}?count={}{}", RANDOM_URL, count, nsfw_param);
         let res = fetcher.fetch_posts(&complete_url).await?;
 
         // Get the ratelimits from the headers
@@ -110,10 +114,12 @@ impl NekosMoe {
     }
 
     /// Get a random image from the site
-    pub async fn get_random_image(&mut self) -> FetchResult<Bytes> {
+    ///
+    /// Leaving nsfw as None will return both sfw and nsfw images
+    pub async fn get_random_image(&mut self, nsfw: Option<bool>) -> FetchResult<Bytes> {
         // Get a list of random post (1 post here but still a list)
         // The website returns random posts already with each request, so there's no need to randomize here
-        let posts = self.get_random_posts(1).await?;
+        let posts = self.get_random_posts(1, nsfw).await?;
         let post = &posts.images[0];
 
         Ok(self.get_random_image_from_post(post).await?)

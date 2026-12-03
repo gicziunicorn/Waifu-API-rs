@@ -3,7 +3,6 @@
 // https://github.com/KorryKatti/waifu-api
 #![allow(unused)]
 use std::time::{Duration, Instant};
-
 use bytes::Bytes;
 use chrono::{DateTime, Local, Utc};
 use rand::{rng, seq::IteratorRandom};
@@ -65,14 +64,27 @@ impl WaifuIm {
         Ok(response.status().is_success())
     }
 
+
+
     /// Get a number of random posts from a specific category (max 100)
-    pub async fn get_random_posts(&mut self, count: u16) -> FetchResult<WaifuImResponse> {
+    ///
+    /// Leaving nsfw as None will return both sfw and nsfw images
+    pub async fn get_random_posts(&mut self, count: u16, nsfw: Option<bool>) -> FetchResult<WaifuImResponse> {
         if self.ratelimit_remaining == 0 { return Err(RateLimitError); }
         if count > 100 { return Err(FetchError::InvalidArgumentError("Count is more than allowed.")); }
 
         let fetcher = &self.fetcher;
 
-        let url = format!("{}?PageSize={count}", RANDOM_URL);
+        let nsfw_param = if let Some(nsfw) = nsfw.map(|v| v.to_string()) {
+            let mut chars = nsfw.chars();
+            let capitalized = chars.next().map(|c| c.to_ascii_uppercase().to_string() + chars.as_str()).unwrap_or_default();
+
+            &format!("&IsNsfw={}", capitalized)
+        } else {
+            "&IsNsfw=All"
+        };
+        let url = format!("{}?PageSize={count}{}", RANDOM_URL, nsfw_param);
+        println!("{url}");
         let res = fetcher.fetch_posts(&url).await?;
 
         let current = Instant::now();
@@ -105,8 +117,10 @@ impl WaifuIm {
     }
 
     /// Get a random image
-    pub async fn get_random_image(&mut self) -> FetchResult<Bytes> {
-        let posts = self.get_random_posts(1).await?;
+    ///
+    /// Leaving nsfw as None will return both sfw and nsfw images
+    pub async fn get_random_image(&mut self, nsfw: Option<bool>) -> FetchResult<Bytes> {
+        let posts = self.get_random_posts(1, nsfw).await?;
         let post = &posts.items[0];
 
         let image = self.get_image_from_post(post).await?;

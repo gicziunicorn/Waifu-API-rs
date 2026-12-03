@@ -79,13 +79,13 @@ mod tests {
         let mut nekosmoe = NekosMoe::new(fetcher);
 
         // Get a post
-        let mut posts = nekosmoe.get_random_posts(1)
+        let mut posts = nekosmoe.get_random_posts(1, Some(true))
             .await.expect("Failed to fetch post");
         let post = posts.images.remove(0);
         let gpost: Post = post.into();
 
         // Get an image from the site
-        let _image = nekosmoe.get_random_image().await.expect("Failed to get random");
+        let _image = nekosmoe.get_random_image(None).await.expect("Failed to get random");
 
         format!("Nekos.moe test done.\n{:#?}", gpost)
     }
@@ -115,13 +115,13 @@ mod tests {
         let mut site = WaifuIm::new(fetcher);
 
         // Get a post
-        let mut posts = site.get_random_posts(1)
+        let mut posts = site.get_random_posts(1, Some(true))
             .await.expect("Failed to fetch post");
         let post = posts.items.remove(0);
         let gpost: Post = post.into();
 
         // Get an image from the site
-        let _image = site.get_random_image().await.expect("Failed to get random");
+        let _image = site.get_random_image(None).await.expect("Failed to get random");
 
         format!("Waifu.im test done.\n{:#?}", gpost)
     }

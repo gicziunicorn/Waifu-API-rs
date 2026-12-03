@@ -101,19 +101,19 @@ impl Site {
         }
     }
 
-    pub async fn get_random_posts(&mut self, count: u16) -> FetchResult<Posts> {
+    pub async fn get_random_posts(&mut self, count: u16, nsfw: Option<bool>) -> FetchResult<Posts> {
         match self {
-            Self::NekosMoe(site) => site.get_random_posts(count).await.map(Into::into),
+            Self::NekosMoe(site) => site.get_random_posts(count, nsfw).await.map(Into::into),
             Self::NekosBest(site) => site.get_random_posts(count).await.map(|(posts, _)| posts.into()),
-            Self::WaifuIm(site) => site.get_random_posts(count).await.map(Into::into),
+            Self::WaifuIm(site) => site.get_random_posts(count, nsfw).await.map(Into::into),
         }
     }
 
-    pub async fn get_random_image(&mut self) -> FetchResult<Bytes> {
+    pub async fn get_random_image(&mut self, nsfw: Option<bool>) -> FetchResult<Bytes> {
         match self {
-            Self::NekosMoe(site) => site.get_random_image().await,
+            Self::NekosMoe(site) => site.get_random_image(nsfw).await,
             Self::NekosBest(site) => site.get_random_image().await.map(|i| i.0), // throw away the category chosen
-            Self::WaifuIm(site) => site.get_random_image().await,
+            Self::WaifuIm(site) => site.get_random_image(nsfw).await,
         }
     }
 }
