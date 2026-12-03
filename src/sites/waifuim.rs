@@ -1,16 +1,11 @@
 // ----- Waifu.im -----
 // Community maintained version
-// https://github.com/KorryKatti/waifu-api
-#![allow(unused)]
+#![warn(unused)]
 use std::time::{Duration, Instant};
 use bytes::Bytes;
-use chrono::{DateTime, Local, Utc};
-use rand::{rng, seq::IteratorRandom};
 use serde::{Deserialize, Serialize};
-use strum::IntoEnumIterator;
-use strum_macros::{Display as EnumDisplay, EnumIter};
 
-use crate::error::FetchError::{self, RateLimitError, ResponseError};
+use crate::error::FetchError::{self, RateLimitError};
 use crate::sites::{Post, Posts, Site};
 use crate::{error::FetchResult, fetcher::Fetcher};
 
@@ -94,8 +89,7 @@ impl WaifuIm {
             } else {
                 self.ratelimit_remaining -= 1;
             }
-        }
-        else {
+        } else {
             self.ratelimit_reset = Some(current + Duration::from_secs(1));
             self.ratelimit_remaining = 20;
         }
@@ -155,7 +149,7 @@ pub struct WaifuImArtist {
 pub struct WaifuImPost {
     pub id: u64,
     pub extension: String,
-    pub source: String,
+    pub source: Option<String>,
     pub artists: Vec<WaifuImArtist>,
     #[serde(rename = "isNsfw")]
     pub is_nsfw: bool,
@@ -190,7 +184,7 @@ impl From<WaifuImPost> for Post {
         Post {
             id: post.id.to_string(),
             image_url: post.url,
-            image_source: Some(post.source),
+            image_source: post.source,
             artist_name: if post.artists.len() == 0 {
                 None
             } else {
