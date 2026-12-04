@@ -1,6 +1,7 @@
 pub mod nekosmoe;
 pub mod nekosbest;
 pub mod waifuim;
+pub mod konachan;
 
 use std::time::Instant;
 use serde::{Deserialize, Serialize};
@@ -9,7 +10,7 @@ use strum_macros::{Display as EnumDisplay, EnumIter};
 
 use crate::{
     error::FetchResult, fetcher::Fetcher, sites::{
-        nekosbest::NekosBest, nekosmoe::NekosMoe, waifuim::WaifuIm,
+        konachan::Konachan, nekosbest::NekosBest, nekosmoe::NekosMoe, waifuim::WaifuIm,
     }
 };
 
@@ -24,6 +25,7 @@ pub enum Sites {
     NekosMoe,
     NekosBest,
     WaifuIm,
+    Konachan,
 }
 
 impl Sites {
@@ -32,6 +34,7 @@ impl Sites {
             Self::NekosMoe => "Nekos.moe",
             Self::NekosBest => "Nekos.best",
             Self::WaifuIm => "Waifu.im",
+            Self::Konachan => "Konachan.net",
         }
     }
 
@@ -41,6 +44,7 @@ impl Sites {
             Sites::NekosMoe  => Site::NekosMoe( NekosMoe::new(fetcher) ),
             Sites::NekosBest => Site::NekosBest( NekosBest::new(fetcher) ),
             Sites::WaifuIm   => Site::WaifuIm( WaifuIm::new(fetcher) ),
+            Sites::Konachan  => Site::Konachan( Konachan::new(fetcher) ),
         }
     }
 
@@ -49,6 +53,7 @@ impl Sites {
             Self::NekosMoe => nekosmoe::NEKOSMOE_ICON,
             Self::NekosBest => nekosbest::NEKOSBEST_ICON,
             Self::WaifuIm => waifuim::WAIFUIM_ICON,
+            Self::Konachan => konachan::KONACHAN_ICON,
         }
     }
 }
@@ -59,7 +64,8 @@ impl Sites {
 pub enum Site {
     NekosMoe(NekosMoe),
     NekosBest(NekosBest),
-    WaifuIm(WaifuIm)
+    WaifuIm(WaifuIm),
+    Konachan(Konachan),
 }
 
 
@@ -74,6 +80,7 @@ impl Site {
             Self::NekosMoe(site) => site.icon(),
             Self::NekosBest(site) => site.icon(),
             Self::WaifuIm(site) => site.icon(),
+            Self::Konachan(site) => site.icon(),
         }
     }
 
@@ -82,6 +89,7 @@ impl Site {
             Self::NekosMoe(site) => site.ratelimit_remaining,
             Self::NekosBest(site) => site.ratelimit_remaining,
             Self::WaifuIm(site) => site.ratelimit_remaining,
+            Self::Konachan(site) => site.ratelimit_remaining,
         }
     }
 
@@ -90,6 +98,7 @@ impl Site {
             Self::NekosMoe(site) => site.ratelimit_reset,
             Self::NekosBest(site) => site.ratelimit_reset,
             Self::WaifuIm(site) => site.ratelimit_reset,
+            Self::Konachan(site) => site.ratelimit_reset,
         }
     }
 
@@ -98,6 +107,7 @@ impl Site {
             Self::NekosMoe(site) => site.is_available().await,
             Self::NekosBest(site) => site.is_available().await,
             Self::WaifuIm(site) => site.is_available().await,
+            Self::Konachan(_site) => todo!(),
         }
     }
 
@@ -106,6 +116,7 @@ impl Site {
             Self::NekosMoe(site) => site.get_random_posts(count, nsfw).await.map(Into::into),
             Self::NekosBest(site) => site.get_random_posts(count).await.map(|(posts, _)| posts.into()),
             Self::WaifuIm(site) => site.get_random_posts(count, nsfw).await.map(Into::into),
+            Self::Konachan(site) => site.get_random_posts(count, None).await.map(Into::into)
         }
     }
 
@@ -114,6 +125,7 @@ impl Site {
             Self::NekosMoe(site) => site.get_random_image(nsfw).await,
             Self::NekosBest(site) => site.get_random_image().await.map(|i| i.0), // throw away the category chosen
             Self::WaifuIm(site) => site.get_random_image(nsfw).await,
+            Self::Konachan(site) => site.get_random_image(None).await,
         }
     }
 }
@@ -124,6 +136,7 @@ impl Into<Sites> for Site {
             Self::NekosMoe(_) => Sites::NekosMoe,
             Self::NekosBest(_) => Sites::NekosBest,
             Self::WaifuIm(_) => Sites::WaifuIm,
+            Self::Konachan(_) => Sites::Konachan,
         }
     }
 }

@@ -16,14 +16,13 @@ static RANDOM_URL: &'static str = "https://api.marek-server.com/images";
 static TEST_URL: &'static str = "https://api.marek-server.com/";
 
 
-/// Waifu.im is an API that servers sfw images and gifs in categories
+/// Waifu.im is website that has thousands of categorized anime illustrations
 #[derive(Debug, Clone)]
 pub struct WaifuIm {
     pub name: &'static str,
     fetcher: Fetcher,
     // ratelimit is 20/s
     pub ratelimit_remaining: u16,
-    /// In UTC
     pub ratelimit_reset: Option<Instant>,
 }
 
@@ -144,8 +143,8 @@ pub struct WaifuImArtist {
     pub deviantart: Option<String>,
 }
 
+/// The structure of a post for WaifuIm
 #[derive(Debug, Clone, Serialize, Deserialize)]
-/// The structure of a post for Nekosbest
 pub struct WaifuImPost {
     pub id: u64,
     pub extension: String,
@@ -161,8 +160,8 @@ pub struct WaifuImPost {
     pub tags: Vec<WaifuImTag>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
 /// The structure that the API of the site will return
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WaifuImResponse {
     pub items: Vec<WaifuImPost>,
     #[serde(rename = "pageNumber")]

@@ -13,10 +13,11 @@ mod tests {
     use wreq::Client;
 
     use crate::sites::Post;
+    use crate::sites::konachan::Konachan;
     use crate::sites::nekosbest::NekosBest;
     use crate::sites::nekosmoe::NekosMoe;
     use crate::sites::waifuim::WaifuIm;
-    use crate::{fetcher::Fetcher};
+    use crate::fetcher::Fetcher;
 
     // Create a user agent that can be sent to the API.
     // Most sites require or at least recommend this.
@@ -63,6 +64,7 @@ mod tests {
             test_nekosmoe(fetcher.clone()),
             test_nekosbest(fetcher.clone()),
             test_waifuim(fetcher.clone()),
+            test_konachan(fetcher.clone()),
         ).await;
 
         // Print the results
@@ -124,5 +126,22 @@ mod tests {
         let _image = site.get_random_image(None).await.expect("Failed to get random");
 
         format!("Waifu.im test done.\n{:#?}", gpost)
+    }
+
+    async fn test_konachan(fetcher: Fetcher) -> String {
+        // Create an instance of the site we want to use
+        let mut site = Konachan::new(fetcher);
+
+        // Get a post
+        let tags = Some("rem_(re:zero)".to_string());
+        let mut posts = site.get_random_posts(1, tags)
+            .await.expect("Failed to fetch post");
+        let post = posts.results.remove(0);
+        let gpost: Post = post.into();
+
+        // Get an image from the site
+        let _image = site.get_random_image(None).await.expect("Failed to get random");
+
+        format!("Konachan test done.\n{:#?}", gpost)
     }
 }
