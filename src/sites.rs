@@ -20,7 +20,7 @@ use crate::{
 /// Can be used for listing or easier matching
 ///
 /// Implements EnumIter and EnumDisplay from strum
-#[derive(Debug, Clone, Copy, PartialEq, Eq, EnumIter, Hash, EnumDisplay, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumIter, Hash, EnumDisplay, Serialize, Deserialize)]
 pub enum Sites {
     NekosMoe,
     NekosBest,

@@ -266,7 +266,7 @@ impl From<NekosbestResponse> for Posts {
 
 // implement Display from strum so categories can be accessed as lowercase
 // and EnumIter so it can be converted into an iter and randomly chosen from
-#[derive(Debug, Clone, Copy, PartialEq, EnumDisplay, EnumIter, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumDisplay, EnumIter, Serialize, Deserialize)]
 #[strum(serialize_all = "lowercase")]
 /// Nekosbest categories that return images
 pub enum NekosbestImageCategories {
@@ -276,7 +276,7 @@ pub enum NekosbestImageCategories {
     Kitsune
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, EnumDisplay, EnumIter, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumDisplay, EnumIter, Serialize, Deserialize)]
 #[strum(serialize_all = "lowercase")]
 /// Nekosbest categories that return gifs
 pub enum NekosbestGifCategories {
@@ -341,7 +341,7 @@ pub enum NekosbestGifCategories {
     Yeet,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, EnumDisplay, EnumIter, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumDisplay, EnumIter, Serialize, Deserialize)]
 #[strum(serialize_all = "lowercase")]
 /// All of the Nekosbest categories
 pub enum NekosbestCategories {

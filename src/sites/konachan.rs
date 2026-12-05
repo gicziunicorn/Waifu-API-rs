@@ -4,6 +4,7 @@ use std::fmt::Display;
 use std::time::{Duration, Instant};
 use bytes::Bytes;
 use serde::{Deserialize, Deserializer, Serialize};
+use strum_macros::{Display as EnumDisplay, EnumIter};
 
 use crate::error::FetchError::{self, RateLimitError};
 use crate::sites::{Post, Posts, Site};
@@ -132,7 +133,7 @@ impl Konachan {
 
 
 //--- Response formats ---
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumIter, Hash, EnumDisplay, Serialize, Deserialize)]
 pub enum KonachanRating {
     Safe,
     Questionable,
