@@ -101,13 +101,7 @@ mod tests {
         let gpost: Post = post.into();
 
         // Get an image from the site
-        let (image, _chosen_category) = site.get_random_image().await.expect("Failed to get random");
-
-        println!("Remaining: {}, reset: {:?}", site.ratelimit_remaining, site.ratelimit_reset.unwrap());
-
-        // Save the image
-        load_from_memory(&image).expect("Failed to convert image")
-            .save_with_format("image.jpg", image::ImageFormat::Jpeg).expect("Failed to save image");
+        let (_image, _chosen_category) = site.get_random_image().await.expect("Failed to get random");
 
         format!("Nekosbest test done.\n{:#?}", gpost)
     }
@@ -140,7 +134,11 @@ mod tests {
         let gpost: Post = post.into();
 
         // Get an image from the site
-        let _image = site.get_random_image(None).await.expect("Failed to get random");
+        let image = site.get_random_image(None).await.expect("Failed to get random");
+
+        // Save the image
+        load_from_memory(&image).expect("Failed to convert image")
+            .save_with_format("image.jpg", image::ImageFormat::Jpeg).expect("Failed to save image");
 
         format!("Konachan test done.\n{:#?}", gpost)
     }

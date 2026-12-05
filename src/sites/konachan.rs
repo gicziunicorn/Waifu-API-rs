@@ -13,7 +13,7 @@ use crate::{error::FetchResult, fetcher::Fetcher};
 pub static KONACHAN_ICON: &[u8] = include_bytes!("../../assets/konachan.png");
 
 static RANDOM_URL: &'static str = "https://konachan.com/post.json?tags=order:random";
-// static TEST_URL: &'static str = "https://api.marek-server.com/";
+// static TEST_URL: &'static str = "";
 
 
 /// Konachan is a website that has lots of anime illustrations and an engine built on moebooru
@@ -79,7 +79,7 @@ impl Konachan {
             let encoded_tags = tags.to_string().split(" ").collect::<Vec<&str>>().join("+");
             format!("{}+{}&limit={count}", RANDOM_URL, encoded_tags)
         } else {
-            format!("{}?limit={count}", RANDOM_URL)
+            format!("{}&limit={count}", RANDOM_URL)
         };
 
         let res = fetcher.fetch_posts(&url).await?;

@@ -34,7 +34,7 @@ impl Sites {
             Self::NekosMoe => "Nekos.moe",
             Self::NekosBest => "Nekos.best",
             Self::WaifuIm => "Waifu.im",
-            Self::Konachan => "Konachan.net",
+            Self::Konachan => "Konachan",
         }
     }
 
