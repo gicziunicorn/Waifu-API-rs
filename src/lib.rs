@@ -13,7 +13,7 @@ mod tests {
     use wreq::Client;
 
     use crate::sites::Post;
-    use crate::sites::konachan::Konachan;
+    use crate::sites::konachan::{Konachan, KonachanTag};
     use crate::sites::nekosbest::NekosBest;
     use crate::sites::nekosmoe::NekosMoe;
     use crate::sites::waifuim::WaifuIm;
@@ -139,6 +139,9 @@ mod tests {
         // Save the image
         load_from_memory(&image).expect("Failed to convert image")
             .save_with_format("image.jpg", image::ImageFormat::Jpeg).expect("Failed to save image");
+
+        let filtered_tags: Vec<KonachanTag> = site.get_all_tags_filtered().await.expect("Failed to get tags");
+        println!("{filtered_tags:?}");
 
         format!("Konachan test done.\n{:#?}", gpost)
     }

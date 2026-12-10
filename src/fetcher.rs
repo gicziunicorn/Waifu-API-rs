@@ -17,24 +17,6 @@ impl Fetcher {
     }
 
     pub async fn fetch_url(&self, url: &str) -> FetchResult<Response> {
-        Ok(self.client.get(url).send().await?)
-    }
-
-    pub async fn fetch_image(&self, url: &str) -> FetchResult<Bytes> {
-        let response = self.client.get(url).send().await?;
-
-        if !response.status().is_success() {
-            return Err(FetchError::HTTPError {
-                code: response.status().as_u16(),
-                message: "Site returned an error status.",
-                body: response.text().await.ok().map(|s| s.into()),
-            });
-        }
-
-        Ok(response.bytes().await?)
-    }
-
-    pub async fn fetch_posts(&self, url: &str) -> FetchResult<Response> {
         let response = self.client.get(url).send().await?;
 
         if !response.status().is_success() {
@@ -46,6 +28,12 @@ impl Fetcher {
         }
 
         Ok(response)
+    }
+
+    pub async fn fetch_image(&self, url: &str) -> FetchResult<Bytes> {
+        let response = self.fetch_url(url).await?;
+
+        Ok(response.bytes().await?)
     }
 }
 

@@ -85,7 +85,7 @@ impl NekosBest {
         let fetcher = &self.fetcher;
 
         let url = format!("{}/{category}?amount={count}", CATEGORY_URL);
-        let res = fetcher.fetch_posts(&url).await?;
+        let res = fetcher.fetch_url(&url).await?;
 
         let headers = res.headers();
         let rl_rem = headers.get("x-rate-limit-remaining")

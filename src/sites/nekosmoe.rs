@@ -74,7 +74,7 @@ impl NekosMoe {
 
         let nsfw_param = if let Some(nsfw) = nsfw { &format!("&nsfw={nsfw}") } else { "" };
         let complete_url = format!("{}?count={}{}", RANDOM_URL, count, nsfw_param);
-        let res = fetcher.fetch_posts(&complete_url).await?;
+        let res = fetcher.fetch_url(&complete_url).await?;
 
         // Get the ratelimits from the headers
         let headers = res.headers();

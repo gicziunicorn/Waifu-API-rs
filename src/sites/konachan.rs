@@ -76,14 +76,14 @@ impl Konachan {
 
         let fetcher = &self.fetcher;
 
-        let url = if let Some(tags) = tags {
+        let url = if let Some(tags) = tags && tags != "" {
             let encoded_tags = tags.to_string().split(" ").collect::<Vec<&str>>().join("+");
             format!("{}+{}&limit={count}", RANDOM_URL, encoded_tags)
         } else {
             format!("{}&limit={count}", RANDOM_URL)
         };
 
-        let res = fetcher.fetch_posts(&url).await?;
+        let res = fetcher.fetch_url(&url).await?;
 
         let current = Instant::now();
         if let Some(ratelimit_reset) = self.ratelimit_reset {
@@ -128,6 +128,30 @@ impl Konachan {
 
         Ok(image)
     }
+
+
+    /// Fetches **all** of the tags from konachan and parses them.
+    ///
+    /// This doesn't filter unused or other tags. Use [`get_all_tags_filtered`] for that
+    pub async fn get_all_tags_raw(&self) -> FetchResult<Vec<KonachanTag>> {
+        let fetcher = &self.fetcher;
+
+        let res = fetcher.fetch_url("https://konachan.com/tag.json?limit=0").await?;
+        let parsed = res.json::<Vec<KonachanTagSerde>>().await?;
+        let tags = parsed.into_iter().map(Into::into).collect();
+
+        Ok(tags)
+    }
+
+    /// Gets all the tags from konachan and removes the ones with 0 post count and other useless tags (like '!')
+    pub async fn get_all_tags_filtered(&self) -> FetchResult<Vec<KonachanTag>> {
+        let tags = self.get_all_tags_raw().await?.into_iter();
+
+        let filtered = tags.filter(|i| i.count > 0 && i.name.len() > 1 && !(i.name.starts_with("#") && i.category == KonachanTagCategory::General))
+            .collect();
+
+        Ok(filtered)
+    }
 }
 
 
@@ -159,13 +183,13 @@ pub struct KonachanPost {
     /// Separated by spaces
     pub tags: String,
     /// Unix seconds
-    pub created_at: u64,
+    pub created_at: Option<u64>,
     /// Unix seconds
-    pub updated_at: u64,
-    pub creator_id: u64,
+    pub updated_at: Option<u64>,
+    pub creator_id: Option<u64>,
     pub author: Option<String>,
     pub source: Option<String>,
-    pub score: u64,
+    pub score: Option<u64>,
     pub md5: String,
     pub file_ext: String,
     pub file_url: String,
@@ -199,5 +223,64 @@ impl From<KonachanPost> for Post {
 impl From<KonachanResponse> for Posts {
     fn from(response: KonachanResponse) -> Posts {
         response.results.into_iter().map(Into::into).collect()
+    }
+}
+
+
+#[derive(Deserialize)]
+struct KonachanTagSerde {
+    pub name: String,
+    /// Number of posts using the tag
+    pub count: i64, // some posts have negative counts lol
+    #[serde(rename="type", deserialize_with="parse_tag_type")]
+    pub category: KonachanTagCategory,
+    pub ambiguous: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub struct KonachanTag {
+    pub name: String,
+    pub lowercase_name: String,
+    /// Number of posts using the tag
+    pub count: u64,
+    pub category: KonachanTagCategory,
+    pub ambiguous: bool,
+}
+
+impl From<KonachanTagSerde> for KonachanTag {
+    fn from(value: KonachanTagSerde) -> Self {
+        KonachanTag {
+            name: value.name.clone(),
+            lowercase_name: value.name.to_lowercase(),
+            count: value.count.max(0) as u64,
+            category: value.category,
+            ambiguous: value.ambiguous,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumIter, Hash, EnumDisplay, Serialize, Deserialize)]
+pub enum KonachanTagCategory {
+    General,
+    Artist,
+    Copyright,
+    Character,
+    Style,
+    Circle,
+    Other,
+}
+
+fn parse_tag_type<'de, D>(deserializer: D) -> Result<KonachanTagCategory, D::Error>
+where D: Deserializer<'de>
+{
+    let val = u64::deserialize(deserializer)?;
+    match val {
+        0 => Ok(KonachanTagCategory::General),
+        1 => Ok(KonachanTagCategory::Artist),
+        3 => Ok(KonachanTagCategory::Copyright),
+        4 => Ok(KonachanTagCategory::Character),
+        5 => Ok(KonachanTagCategory::Style),
+        6 => Ok(KonachanTagCategory::Circle),
+        _ => Ok(KonachanTagCategory::Other),
     }
 }

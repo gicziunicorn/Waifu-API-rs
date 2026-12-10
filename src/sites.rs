@@ -71,7 +71,7 @@ pub enum Site {
 
 // Some general functions to make coding easier
 impl Site {
-    pub fn into_sites(self) -> Sites {
+    pub fn into_sites(&self) -> Sites {
         self.into()
     }
 
@@ -130,13 +130,13 @@ impl Site {
     }
 }
 
-impl Into<Sites> for Site {
+impl Into<Sites> for &Site {
     fn into(self) -> Sites {
         match self {
-            Self::NekosMoe(_) => Sites::NekosMoe,
-            Self::NekosBest(_) => Sites::NekosBest,
-            Self::WaifuIm(_) => Sites::WaifuIm,
-            Self::Konachan(_) => Sites::Konachan,
+            Site::NekosMoe(_) => Sites::NekosMoe,
+            Site::NekosBest(_) => Sites::NekosBest,
+            Site::WaifuIm(_) => Sites::WaifuIm,
+            Site::Konachan(_) => Sites::Konachan,
         }
     }
 }
