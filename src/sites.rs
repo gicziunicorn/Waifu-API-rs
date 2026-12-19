@@ -142,13 +142,75 @@ impl Into<Sites> for &Site {
 }
 
 
+/// The general rating categories that booru sites use
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumIter, Hash, EnumDisplay, Serialize, Deserialize)]
+#[strum(serialize_all = "lowercase")]
+pub enum Rating {
+    General,
+    Sensitive,
+    Questionable,
+    Explicit,
+}
+
+impl Rating {
+    /// Converts a boolean value to a Rating
+    ///
+    /// true is nsfw (explicit), false is sfw (general)
+    pub fn from_bool(is_nsfw: bool) -> Rating {
+        match is_nsfw {
+            false => Rating::General,
+            true => Rating::Explicit,
+        }
+    }
+
+    /// Return the shortened version of the rating (eg. safe -> s)
+    pub fn short(&self) -> String {
+        match self {
+            Rating::General => "g",
+            Rating::Sensitive => "s",
+            Rating::Questionable => "q",
+            Rating::Explicit => "e",
+        }.to_string()
+    }
+}
+
+/// Only sfw and nsfw
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumIter, Hash, EnumDisplay, Serialize, Deserialize)]
+#[strum(serialize_all = "lowercase")]
+pub enum SimpleRating {
+    Sfw,
+    Nsfw,
+}
+
+impl From<Rating> for SimpleRating {
+    fn from(value: Rating) -> Self {
+        match value {
+            Rating::General |
+            Rating::Sensitive => SimpleRating::Sfw,
+            Rating::Questionable |
+            Rating::Explicit => SimpleRating::Nsfw
+        }
+    }
+}
+
+impl From<SimpleRating> for Rating {
+    fn from(value: SimpleRating) -> Self {
+        match value {
+            SimpleRating::Sfw => Rating::General,
+            SimpleRating::Nsfw => Rating::Explicit
+        }
+    }
+}
+
+
 /// A general post response type
 ///
-/// Site responses will implement Into to this type
+/// Site responses will implement From to this struct
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Post {
     pub id: String,
     pub image_url: String,
+    pub rating: Rating,
     pub image_source: Option<String>,
     pub artist_name: Option<String>,
 }

@@ -6,7 +6,7 @@ use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
 use crate::error::FetchError::{self, RateLimitError};
-use crate::sites::{Post, Posts, Site};
+use crate::sites::{Post, Posts, Rating, Site};
 use crate::{error::FetchResult, fetcher::Fetcher};
 
 
@@ -183,12 +183,10 @@ impl From<WaifuImPost> for Post {
         Post {
             id: post.id.to_string(),
             image_url: post.url,
+            rating: Rating::from_bool(post.is_nsfw),
             image_source: post.source,
-            artist_name: if post.artists.len() == 0 {
-                None
-            } else {
-                Some(post.artists[0].name.clone())
-            },
+            artist_name: if post.artists.len() == 0 { None }
+                         else { Some(post.artists[0].name.clone()) },
         }
     }
 }

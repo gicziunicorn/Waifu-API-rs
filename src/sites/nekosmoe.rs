@@ -3,7 +3,7 @@ use std::time::Instant;
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
 
-use crate::{error::{FetchError::{self, RateLimitError, ResponseError}, FetchResult}, fetcher::Fetcher, helper::unix_timestamp_to_instant, sites::{Post, Posts, Site}};
+use crate::{error::{FetchError::{self, RateLimitError, ResponseError}, FetchResult}, fetcher::Fetcher, helper::unix_timestamp_to_instant, sites::{Post, Posts, Rating, Site}};
 
 
 pub static NEKOSMOE_ICON: &[u8] = include_bytes!("../../assets/nekosmoe.png");
@@ -158,6 +158,7 @@ impl From<NekosMoePost> for Post {
         Post {
             id: nekosmoepost.id,
             image_url: image_url,
+            rating: Rating::from_bool(nekosmoepost.nsfw),
             image_source: None,
             artist_name: nekosmoepost.artist,
         }

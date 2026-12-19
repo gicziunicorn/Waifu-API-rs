@@ -8,7 +8,7 @@ use strum_macros::{Display as EnumDisplay, EnumIter};
 
 use crate::error::FetchError::{self, RateLimitError, ResponseError};
 use crate::helper::iso_8601_to_instant;
-use crate::sites::{Post, Posts, Site};
+use crate::sites::{Post, Posts, Rating, Site};
 use crate::{error::FetchResult, fetcher::Fetcher};
 
 
@@ -219,8 +219,8 @@ impl NekosBest {
 
 //--- Response formats ---
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
 /// The structure of a post for Nekosbest
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NekosbestPost {
     pub anime_name: Option<String>,
     pub artist_name: Option<String>,
@@ -231,8 +231,8 @@ pub struct NekosbestPost {
     pub url: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
 /// The structure that the API of the site will return
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NekosbestResponse {
     pub results: Vec<NekosbestPost>
 }
@@ -249,6 +249,7 @@ impl From<NekosbestPost> for Post {
         Post {
             id: id.to_string(),
             image_url: nekosbestpost.url,
+            rating: Rating::General,
             image_source: Some(nekosbestpost.source),
             artist_name: nekosbestpost.artist_name,
         }

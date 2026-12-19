@@ -1,13 +1,12 @@
 // ----- Konachan.net -----
 #![allow(unused)]
-use std::fmt::Display;
 use std::time::{Duration, Instant};
 use bytes::Bytes;
 use serde::{Deserialize, Deserializer, Serialize};
 use strum_macros::{Display as EnumDisplay, EnumIter};
 
 use crate::error::FetchError::{self, RateLimitError};
-use crate::sites::{Post, Posts, Site};
+use crate::sites::{Post, Posts, Rating, Site};
 use crate::{error::FetchResult, fetcher::Fetcher};
 
 
@@ -76,7 +75,7 @@ impl Konachan {
 
         let fetcher = &self.fetcher;
 
-        let url = if let Some(tags) = tags && tags != "" {
+        let url = if let Some(tags) = tags.map(|t| t.trim().to_string()) && tags != "" {
             let encoded_tags = tags.to_string().split(" ").collect::<Vec<&str>>().join("+");
             format!("{}+{}&limit={count}", RANDOM_URL, encoded_tags)
         } else {
@@ -158,11 +157,33 @@ impl Konachan {
 
 //--- Response formats ---
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, EnumIter, Hash, EnumDisplay, Serialize, Deserialize)]
+#[strum(serialize_all = "lowercase")]
 pub enum KonachanRating {
     Safe,
     Questionable,
     Explicit,
 }
+
+impl From<KonachanRating> for Rating {
+    fn from(value: KonachanRating) -> Self {
+        match value {
+            KonachanRating::Safe => Self::General,
+            KonachanRating::Questionable => Self::Questionable,
+            KonachanRating::Explicit => Self::Explicit,
+        }
+    }
+}
+impl From<Rating> for KonachanRating {
+    fn from(value: Rating) -> Self {
+        match value {
+            Rating::General => Self::Safe,
+            Rating::Sensitive => Self::Questionable,
+            Rating::Questionable => Self::Questionable,
+            Rating::Explicit => Self::Explicit,
+        }
+    }
+}
+
 
 fn parse_rating<'de, D>(deserializer: D) -> Result<KonachanRating, D::Error>
 where D: Deserializer<'de>
@@ -214,6 +235,7 @@ impl From<KonachanPost> for Post {
         Post {
             id: post.id.to_string(),
             image_url: post.file_url,
+            rating: post.rating.into(),
             image_source: post.source,
             artist_name: post.author,
         }
@@ -227,6 +249,8 @@ impl From<KonachanResponse> for Posts {
 }
 
 
+
+// -- Tags --
 #[derive(Deserialize)]
 struct KonachanTagSerde {
     pub name: String,
